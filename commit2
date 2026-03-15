@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ular Lucu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="ui">
+        <h1 id="msg">Ular Gemoy 🐍</h1>
+        <input type="text" id="name" placeholder="Nama Kamu">
+        <button onclick="start()">Main Yuk!</button>
+    </div>
+
+    <div id="scoreBox"> <span id="n"></span> | Skor: <span id="s">0</span> ✨</div>
+    <canvas id="c" width="400" height="400"></canvas>
+
+    <script>
+        let canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+        let box = 25, snake, food, dir, score, loop;
+
+        function start() {
+            document.getElementById("n").innerText = document.getElementById("name").value || "Bestie";
+            document.getElementById("ui").style.display = "none";
+            document.getElementById("scoreBox").style.display = "block";
+            canvas.style.display = "block";
+            
+            score = 0; dir = "R";
+            snake = [{x: 8*box, y: 8*box}, {x: 7*box, y: 8*box}];
+            spawn();
+            if(loop) clearInterval(loop);
+            // Angka 150 membuat gerakan lebih lambat (makin besar makin lambat)
+            loop = setInterval(draw, 150); 
+        }
+
+        function spawn() {
+            food = { x: Math.floor(Math.random()*15)*box, y: Math.floor(Math.random()*15)*box };
+        }
+
+        document.onkeydown = e => {
+            if(e.keyCode==37 && dir!="R") dir="L";
+            if(e.keyCode==38 && dir!="D") dir="U";
+            if(e.keyCode==39 && dir!="L") dir="R";
+            if(e.keyCode==40 && dir!="U") dir="D";
+        };
+
+        function drawRoundedRect(x, y, width, height, radius) {
+            ctx.beginPath();
+            if (ctx.roundRect) {
+                ctx.roundRect(x, y, width, height, radius);
+            } else {
+                // Fallback untuk browser yang tidak mendukung ctx.roundRect
+                ctx.moveTo(x + radius, y);
+                ctx.lineTo(x + width - radius, y);
+                ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+                ctx.lineTo(x + width, y + height - radius);
+                ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+                ctx.lineTo(x + radius, y + height);
+                ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+                ctx.lineTo(x, y + radius);
+                ctx.quadraticCurveTo(x, y, x + radius, y);
+                ctx.closePath();
+            }
+        }
+
+        function draw() {
+            ctx.fillStyle = "#fff0f5";
+            ctx.fillRect(0, 0, 400, 400);
+
+            // Gambar Makanan (Apel Bulat)
+            ctx.fillStyle = "#ff4500";
+            ctx.beginPath();
+            ctx.arc(food.x + box/2, food.y + box/2, box/2 - 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Gambar Ular Lucu
+            snake.forEach((s, i) => {
+                ctx.fillStyle = i == 0 ? "#ff1493" : "#ff69b4"; // Kepala lebih tua
+                ctx.beginPath();
+                drawRoundedRect(s.x + 2, s.y + 2, box - 4, box - 4, 8); // Bentuk kotak tumpul/rounded
+                ctx.fill();
+
+                // Gambar Mata di Kepala
+                if (i == 0) {
+                    ctx.fillStyle = "white";
+                    ctx.beginPath();
+                    ctx.arc(s.x + 8, s.y + 8, 3, 0, Math.PI * 2);
+                    ctx.arc(s.x + 17, s.y + 8, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = "black";
+                    ctx.beginPath();
+                    ctx.arc(s.x + 8, s.y + 8, 1.5, 0, Math.PI * 2);
+                    ctx.arc(s.x + 17, s.y + 8, 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            let x = snake[0].x, y = snake[0].y;
+            if(dir=="L") x -= box; if(dir=="U") y -= box;
+            if(dir=="R") x += box; if(dir=="D") y += box;
+
+            if(x == food.x && y == food.y) {
+                score++;
+                document.getElementById("s").innerText = score;
+                spawn();
+            } else {
+                snake.pop();
+            }
+
+            if(x<0 || y<0 || x>=400 || y>=400 || snake.some(s => s.x==x && s.y==y)) {
+                clearInterval(loop);
+                document.getElementById("msg").innerText = "Ups! Skor Kamu: " + score;
+                document.getElementById("ui").style.display = "block";
+                canvas.style.display = "none";
+                return;
+            }
+            snake.unshift({x, y});
+        }
+    </script>
+</body>
+</html>
